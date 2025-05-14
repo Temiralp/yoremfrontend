@@ -276,6 +276,7 @@ function MainScreen({ navigation }) {
                         )}
                         keyExtractor={(item) => item.id.toString()}
                         showsVerticalScrollIndicator={false}
+                        contentContainerStyle={styles.urunlerListContainer} // Alt kısımda boşluk bırakması için
                     />
                 ) : (
                     <View style={styles.bosUrunContainer}>
@@ -373,6 +374,9 @@ const styles = StyleSheet.create({
         marginTop: 5,
         paddingHorizontal: 10,
         paddingBottom: 10,
+    },
+    urunlerListContainer: {
+        paddingBottom: 150, // BottomTabBar için gerekli boşluk
     },
     urunKarti: {
         flexDirection: 'row',
