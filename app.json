@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "ReactLayoutDeneme",
+    "name": "Yorem Doner",
     "slug": "ReactLayoutDeneme",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -20,10 +20,17 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.temiralp.ReactLayoutDeneme"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "57aaaa45-ae7e-40d0-a8b8-d47d213169a2"
+      }
+    },
+    "owner": "temiralp"
   }
 }
