@@ -106,7 +106,7 @@ function AppNavigator() {
     // Uygulama aktifken periyodik olarak çalışma saatlerini kontrol et
     const intervalId = setInterval(() => {
       checkWorkingHours();
-    }, 60000); // Her dakika kontrol et
+    }, 10000); // Her dakika kontrol et
     
     return () => clearInterval(intervalId);
   }, []);

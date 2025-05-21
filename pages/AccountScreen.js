@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
         padding: 16,
         borderRadius: 25,
         marginTop: 'auto',
-        marginBottom: 20,
+        marginBottom: 50,
         alignItems: 'center',
         shadowColor: "#FF4136",
         shadowOffset: {

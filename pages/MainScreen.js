@@ -243,7 +243,9 @@ function MainScreen({ navigation }) {
                             <View style={styles.urunKarti}>
                                 <Image 
                                     source={{ uri: item.image_url ? `${API_URL}${item.image_url}` : 'https://www.shutterstock.com/image-photo/background-food-dishes-european-cuisine-260nw-2490284951.jpg' }} 
-                                    style={styles.urunResmi} 
+                                    style={styles.urunResmi}
+                                    onError={(error) => console.error('Resim yükleme hatası:', error.nativeEvent.error)}
+                                    onLoad={() => console.log('Resim yüklendi:', `${API_URL}${item.image_url}`)}
                                 />
                                 <View style={styles.urunBilgileri}>
                                     <Text style={styles.urunAdi}>{item.name}</Text>

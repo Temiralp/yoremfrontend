@@ -20,8 +20,8 @@ import BottomTabBar from '../components/BottomTabBar';
 const { height } = Dimensions.get('window');
 // TabBar için daha büyük bir yükseklik değeri (platform özel)
 const BOTTOM_TAB_HEIGHT = Platform.OS === 'ios' ? 85 : 65;
-// Ödeme alanı yüksekliği
-const PAYMENT_AREA_HEIGHT = 140;
+// Ödeme alanı yüksekliği - ARTIRILDI
+const PAYMENT_AREA_HEIGHT = 180; // Orijinal değer 140 idi
 
 function UserAddToCardScreen({ navigation }) {
     const { siparisDetaylari, userToken, isLoggedIn } = useKullanici();
@@ -439,10 +439,10 @@ const styles = StyleSheet.create({
     },
     scrollContent: {
         padding: 10,
-        paddingBottom: BOTTOM_TAB_HEIGHT + PAYMENT_AREA_HEIGHT, // TabBar + Ödeme alanı için boşluk
+        paddingBottom: BOTTOM_TAB_HEIGHT + PAYMENT_AREA_HEIGHT + 30, // TabBar + Ödeme alanı için daha fazla boşluk
     },
     paddingBottom: {
-        height: BOTTOM_TAB_HEIGHT + PAYMENT_AREA_HEIGHT, // TabBar + Ödeme alanı için ek boşluk
+        height: BOTTOM_TAB_HEIGHT + PAYMENT_AREA_HEIGHT + 30, // TabBar + Ödeme alanı için ek boşluk
     },
     urunKarti: {
         flexDirection: 'row',
@@ -537,10 +537,11 @@ const styles = StyleSheet.create({
     },
     altContainer: {
         position: 'absolute',
-        bottom: BOTTOM_TAB_HEIGHT + 10, // TabBar yüksekliği + ekstra boşluk
+        bottom: BOTTOM_TAB_HEIGHT + 20, // TabBar yüksekliği + daha fazla boşluk
         left: 0,
         right: 0,
         padding: 15,
+        paddingTop: 25, // İçeriği daha yukarı taşımak için üst padding arttırıldı
         backgroundColor: 'white',
         borderTopWidth: 1,
         borderTopColor: '#f0f0f0',
@@ -553,6 +554,7 @@ const styles = StyleSheet.create({
         shadowRadius: 4,
         elevation: 5,
         zIndex: 90, // TabBar'dan düşük (TabBar zIndex: 999)
+        height: PAYMENT_AREA_HEIGHT, // Yükseklik arttırıldı
     },
     toplamContainer: {
         flexDirection: 'row',

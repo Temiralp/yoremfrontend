@@ -7,11 +7,17 @@ import {
    TouchableOpacity,
    Alert,
    ActivityIndicator,
-   ScrollView // Bu satırı ekleyin
+   ScrollView,
+   Platform,
+   Dimensions
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKullanici } from '../context/KullaniciContext';
 import { API_URL } from '../src/config/api';
+
+// Platform'a göre bottom inset değeri
+const BOTTOM_INSET = Platform.OS === 'ios' ? 34 : 0;
+const { height } = Dimensions.get('window');
 
 function UserProductDetailScreen({ route, navigation }) {
    // Context'ten sipariş bilgilerini kaydetmek için metodu al
@@ -334,8 +340,8 @@ function UserProductDetailScreen({ route, navigation }) {
                   </View>
               )}
               
-              {/* BottomBar için boşluk */}
-              <View style={styles.bottomSpacer} />
+              {/* Boşluk */}
+              <View style={{ height: 120 }} />
           </ScrollView>
           
           {/* Alt Kısım - Sabit pozisyonda */}
@@ -374,11 +380,8 @@ const styles = StyleSheet.create({
         width: '100%',
     },
     scrollContent: {
-        paddingBottom: 100, // Alt kısım için boşluk
+        paddingBottom: 120, // Alt kısım için boşluk
         alignItems: 'center'
-    },
-    bottomSpacer: {
-        height: 80, // Alt kısım için ekstra boşluk
     },
     yuklemeContainer: {
         flex: 1,
@@ -565,7 +568,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
         position: 'absolute',
-        bottom: 0,
+        bottom: Platform.OS === 'ios' ? 25 : 25, // Gezinme çubuğu biraz yukarıda
         left: 0,
         right: 0,
         backgroundColor: 'white',
