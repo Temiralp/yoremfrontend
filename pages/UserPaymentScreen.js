@@ -235,13 +235,170 @@ function UserPaymentScreen(props) {
           
           console.log("1. Sipariş tamamla tıklandı, login durumu:", isLoggedIn);
           
+          // Sepetteki ürünlerin seçeneklerini getir
+          const cartResponse = await fetch(`${API_URL}/api/products/cart`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${userToken}`,
+              'Content-Type': 'application/json'
+            }
+          });
+          
+          if (!cartResponse.ok) {
+            throw new Error("Sepet bilgileri alınamadı");
+          }
+          
+          const cartData = await cartResponse.json();
+          
+          // Sepetteki ürünlerin seçeneklerinden not oluştur
+          let secilenUrunlerNotu = "";
+          
+          // Alınan sepet verilerini detaylı olarak logla
+          console.log("Sepet verileri:", JSON.stringify(cartData).substring(0, 500));
+          
+          if (cartData && cartData.cart && Array.isArray(cartData.cart)) {
+            // Her ürün için seçenekleri topla
+            let tumSecenekler = [];
+            
+            cartData.cart.forEach((item) => {
+              console.log(`Ürün: ${item.name}, Options:`, item.options);
+              
+              // Seçenekleri ekle
+              if (item.options) {
+                try {
+                  // Options bir string ise JSON olarak parse et
+                  let parsedOptions = null;
+                  
+                  if (typeof item.options === 'string') {
+                    // Ham veriyi logla
+                    console.log("Ham options verisi:", item.options);
+                    
+                    try {
+                      parsedOptions = JSON.parse(item.options);
+                    } catch (parseError) {
+                      console.log("JSON parse hatası:", parseError.message);
+                      
+                      // Değerleri doğrudan regex ile çıkar
+                      const valueRegex = /"value":"([^"]+)"/g;
+                      let match;
+                      while ((match = valueRegex.exec(item.options)) !== null) {
+                        const value = match[1].trim();
+                        if (value && !tumSecenekler.includes(value)) {
+                          tumSecenekler.push(value);
+                        }
+                      }
+                      
+                      return; // Bu ürün için işlemeyi atla
+                    }
+                  } else {
+                    parsedOptions = item.options;
+                  }
+                  
+                  // Ayrıştırılmış seçenek verilerini işle
+                  if (Array.isArray(parsedOptions)) {
+                    // Dizi formatındaki seçenekler
+                    parsedOptions.forEach(option => {
+                      if (option && option.values && Array.isArray(option.values)) {
+                        option.values.forEach(val => {
+                          if (val && val.value) {
+                            const value = val.value.trim();
+                            if (value && !tumSecenekler.includes(value)) {
+                              tumSecenekler.push(value);
+                            }
+                          }
+                        });
+                      }
+                    });
+                  } else if (parsedOptions && typeof parsedOptions === 'object') {
+                    // Nesne formatındaki seçenekler
+                    for (const key in parsedOptions) {
+                      const option = parsedOptions[key];
+                      
+                      if (option && Array.isArray(option.values)) {
+                        option.values.forEach(val => {
+                          if (val && val.value) {
+                            const value = val.value.trim();
+                            if (value && !tumSecenekler.includes(value)) {
+                              tumSecenekler.push(value);
+                            }
+                          }
+                        });
+                      } else if (option && option.value) {
+                        // Doğrudan değer içeren seçenekler
+                        const value = option.value.trim();
+                        if (value && !tumSecenekler.includes(value)) {
+                          tumSecenekler.push(value);
+                        }
+                      }
+                    }
+                  }
+                } catch (e) {
+                  console.log("Seçenek işleme hatası:", e.message);
+                }
+              }
+            });
+            
+            // Bulunan tüm seçenekleri nota ekle
+            if (tumSecenekler.length > 0) {
+              // Karakter sınırını aşmamak için kısalt (veritabanı VARCHAR 255 sınırlaması)
+              secilenUrunlerNotu = tumSecenekler.join(",");
+              
+              // 200 karakteri aşmayacak şekilde kısalt (tampon bırakarak)
+              if (secilenUrunlerNotu.length > 200) {
+                secilenUrunlerNotu = secilenUrunlerNotu.substring(0, 197) + "...";
+              }
+              
+              console.log("Eklenen tüm seçenekler (kısaltılmış):", secilenUrunlerNotu);
+            }
+          }
+          
+          // Kullanıcı notunu ve ürün notlarını birleştir
+          let fullNote = secilenUrunlerNotu;
+          if (not && not.trim()) {
+            if (fullNote) {
+              // Kalan karakter hesabı
+              const kalanKarakter = 250 - fullNote.length;
+              if (kalanKarakter > 10) { // En az 10 karakter için yer bırak
+                let userNote = not.trim();
+                if (userNote.length > kalanKarakter) {
+                  userNote = userNote.substring(0, kalanKarakter - 3) + "...";
+                }
+                fullNote += " | " + userNote;
+              }
+            } else {
+              // Kullanıcı notu için tam alan
+              let userNote = not.trim();
+              if (userNote.length > 250) {
+                userNote = userNote.substring(0, 247) + "...";
+              }
+              fullNote = userNote;
+            }
+          }
+          
+          // Not alanının uzunluğunu kontrol et (veritabanı sınırını aşmasın diye)
+          console.log("Son not içeriği:", fullNote, "Uzunluk:", fullNote.length);
+          
+          // Özel karakterleri temizle
+          fullNote = fullNote.replace(/[\u0000-\u001F\u007F-\u009F]/g, '');
+          
+          if (fullNote.length > 2000) {
+            console.log(`DİKKAT: Not çok uzun (${fullNote.length} karakter). Kısaltılıyor...`);
+            fullNote = fullNote.substring(0, 1990) + "...";
+          }
+          
+          console.log("Temizlenmiş not:", fullNote);
+          console.log("Not uzunluğu:", fullNote.length);
+          
           console.log("2. Sipariş POST isteği başlıyor...");
           console.log("İstek URL:", `${API_URL}/api/orders`);
-          console.log("İstek body:", JSON.stringify({
+          
+          const orderRequest = {
             address_id: seciliAdresId,
             payment_type: odemeYontemi,
-            note: not || ""
-          }));
+            note: fullNote
+          };
+          
+          console.log("İstek body:", JSON.stringify(orderRequest));
           
           const response = await fetch(`${API_URL}/api/orders`, {
             method: 'POST',
@@ -249,11 +406,7 @@ function UserPaymentScreen(props) {
               'Authorization': `Bearer ${userToken}`,
               'Content-Type': 'application/json'
             },
-            body: JSON.stringify({
-              address_id: seciliAdresId,
-              payment_type: odemeYontemi,
-              note: not || ""
-            })
+            body: JSON.stringify(orderRequest)
           });
           
           console.log("3. POST yanıtı alındı:", response.status, "OK:", response.ok);

@@ -72,15 +72,53 @@ function UserAddToCardScreen({ navigation }) {
                     console.log("Çözümlenmiş sepet verisi:", responseData);
                     
                     if (responseData.cart && Array.isArray(responseData.cart)) {
-                        const formatlanmisSepet = responseData.cart.map(item => ({
-                            id: item.id,
-                            ad: item.name || "İsimsiz ürün",
-                            resim: item.image_url,
-                            fiyat: parseFloat(item.base_price || 0),
-                            adet: item.quantity || 1,
-                            boyut: item.options || 'Standart',
-                            productId: item.product_id
-                        }));
+                        const formatlanmisSepet = responseData.cart.map(item => {
+                            // Options verisi için kullanıcı dostu gösterim oluştur
+                            let seceneklerText = 'Standart';
+                            try {
+                                if (item.options) {
+                                    // Eğer string ise JSON olarak parse et
+                                    const optionsData = typeof item.options === 'string' 
+                                        ? JSON.parse(item.options) 
+                                        : item.options;
+                                    
+                                    // Yeni format: [{option_id, name, type, values:[]}]
+                                    if (Array.isArray(optionsData)) {
+                                        seceneklerText = optionsData
+                                            .map(option => {
+                                                // Seçenek adı ve değerlerini birleştir
+                                                const valueTexts = option.values
+                                                    .filter(val => val.value) // Boş olmayan değerler
+                                                    .map(val => val.value)
+                                                    .join(', ');
+                                                
+                                                // Eğer değer varsa göster
+                                                return valueTexts ? `${option.name}: ${valueTexts}` : option.name;
+                                            })
+                                            .filter(text => text) // Boş olmayanları filtrele
+                                            .join(' | ');
+                                    }
+                                    // Eski format: string değeri
+                                    else if (typeof optionsData === 'string') {
+                                        seceneklerText = optionsData;
+                                    }
+                                }
+                            } catch (e) {
+                                console.log('Options parse hatası:', e);
+                                // Hata durumunda raw veriyi göster
+                                seceneklerText = item.options ? String(item.options).substring(0, 20) : 'Standart';
+                            }
+                            
+                            return {
+                                id: item.id,
+                                ad: item.name || "İsimsiz ürün",
+                                resim: item.image_url,
+                                fiyat: parseFloat(item.base_price || 0),
+                                adet: item.quantity || 1,
+                                boyut: seceneklerText,
+                                productId: item.product_id
+                            };
+                        });
                         
                         setSepet(formatlanmisSepet);
                     } else {
@@ -269,7 +307,6 @@ function UserAddToCardScreen({ navigation }) {
                         />
                         <View style={styles.urunBilgileri}>
                             <Text style={styles.urunAdi}>{urun.ad}</Text>
-                            <Text style={styles.urunBoyut}>{urun.boyut}</Text>
                             
                             <View style={styles.adetContainer}>
                                 <TouchableOpacity 
@@ -479,11 +516,6 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: '#333',
         marginBottom: 4,
-    },
-    urunBoyut: {
-        color: '#666',
-        marginVertical: 5,
-        fontSize: 14,
     },
     adetContainer: {
         flexDirection: 'row',
