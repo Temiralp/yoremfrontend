@@ -1,8 +1,8 @@
 {
   "expo": {
     "name": "Yorem Doner",
-    "slug": "ReactLayoutDeneme",
-    "version": "2.0.0",
+    "slug": "yorem-doner-app",
+    "version": "3.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -13,7 +13,11 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.semantikteknoloji.yoremdonerapp",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -21,7 +25,7 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.temiralp.ReactLayoutDeneme"
+      "package": "com.semantikteknoloji.yoremdonerapp"
     },
     "web": {
       "favicon": "./assets/favicon.png"
