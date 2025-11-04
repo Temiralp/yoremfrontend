@@ -1,4 +1,4 @@
-package com.temiralp.ReactLayoutDeneme
+package com.semantikteknoloji.yoremdonerapp
 
 import android.os.Build
 import android.os.Bundle
@@ -59,3 +59,6 @@ class MainActivity : ReactActivity() {
       super.invokeDefaultOnBackPressed()
   }
 }
+
+
+

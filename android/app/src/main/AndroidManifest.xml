@@ -1,4 +1,6 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.semantikteknoloji.yoremdonerapp">
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
@@ -15,23 +17,13 @@
     <meta-data android:name="expo.modules.updates.ENABLED" android:value="false"/>
     <meta-data android:name="expo.modules.updates.EXPO_UPDATES_CHECK_ON_LAUNCH" android:value="ALWAYS"/>
     <meta-data android:name="expo.modules.updates.EXPO_UPDATES_LAUNCH_WAIT_MS" android:value="0"/>
-    
-    <!-- File Provider -->
-    <provider
-        android:name="androidx.core.content.FileProvider"
-        android:authorities="com.semantikteknoloji.yoremdonerapp.fileprovider"
-        android:grantUriPermissions="true"
-        android:exported="false">
-        <meta-data
-            android:name="android.support.FILE_PROVIDER_PATHS"
-            android:resource="@xml/file_paths" />
-    </provider>
 
     <!-- Startup Provider -->
     <provider
         android:name="androidx.startup.InitializationProvider"
         android:authorities="com.semantikteknoloji.yoremdonerapp.androidx-startup"
-        android:exported="false">
+        android:exported="false"
+        tools:replace="android:authorities">
         <meta-data
             android:name="androidx.emoji2.text.EmojiCompatInitializer"
             android:value="androidx.startup" />
